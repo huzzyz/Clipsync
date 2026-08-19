@@ -28,6 +28,21 @@ object NotificationSyncManager {
 
     fun onListenerConnected(service: NotificationListenerService) {
         serviceRef = WeakReference(service)
+        sendSnapshot(service)
+    }
+
+    private fun sendSnapshot(service: NotificationListenerService) {
+        val context = service.applicationContext
+        if (!DeviceManager.isNotificationSyncEnabled(context)) return
+
+        val active = try { service.activeNotifications } catch (_: Exception) { return } ?: return
+        for (sbn in active) {
+            if (!NotificationFilter.shouldSync(context, sbn)) continue
+            val synced = buildSyncedNotification(context, sbn) ?: continue
+            contentHashes[synced.notificationKey] = synced.contentHash()
+            val event = NotificationSyncEvent(event = "snapshot", notification = synced)
+            sendEvent(context, event)
+        }
     }
 
     fun onListenerDisconnected() {
