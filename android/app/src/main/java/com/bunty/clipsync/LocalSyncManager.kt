@@ -189,6 +189,19 @@ object LocalSyncManager {
         // No-op: NSD removed; BLE discovery is event-driven
     }
 
+    fun sendNotificationEvent(context: Context, eventJson: ByteArray) {
+        scope.launch {
+            val hexKey = DeviceManager.getEncryptionKey(context) ?: return@launch
+            val macIp = resolveMacIpViaBle(context) ?: DeviceManager.getMacLocalIp(context) ?: return@launch
+            val macPort = DeviceManager.getMacLocalPort(context)
+            try {
+                ClipSyncSender.sendNotificationEvent(macIp, macPort, eventJson, hexKey)
+            } catch (e: Exception) {
+                android.util.Log.w("NotifSync", "Failed to send notification event", e)
+            }
+        }
+    }
+
     fun resetToIdle() {
         setState(SyncState.Idle, "reset requested")
     }

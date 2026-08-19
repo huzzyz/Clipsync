@@ -65,6 +65,11 @@ object DeviceManager {
     /** SSID under which the Mac's local IP was last resolved via BLE. Used to detect network changes. */
     private const val KEY_MAC_CACHE_SSID     = "mac_cache_ssid"
 
+    private const val KEY_NOTIFICATION_SYNC    = "notification_sync_enabled"
+    private const val KEY_DISMISSAL_SYNC       = "dismissal_sync_enabled"
+    private const val KEY_ACTION_SYNC          = "action_sync_enabled"
+    private const val KEY_REPLY_SYNC           = "reply_sync_enabled"
+
     /**
      * Policy values for [getEncryptionFailurePolicy]:
      * - [ENCRYPTION_POLICY_NEVER_ALLOW]: Never send unencrypted data (default — fail safe).
@@ -597,4 +602,32 @@ object DeviceManager {
      */
     fun getMacCacheNetwork(context: Context): String? =
         getPrefs(context).getString(KEY_MAC_CACHE_SSID, null)
+
+    fun isNotificationSyncEnabled(context: Context): Boolean =
+        getPrefs(context).getBoolean(KEY_NOTIFICATION_SYNC, false)
+
+    fun setNotificationSyncEnabled(context: Context, enabled: Boolean) {
+        getPrefs(context).edit().putBoolean(KEY_NOTIFICATION_SYNC, enabled).apply()
+    }
+
+    fun isDismissalSyncEnabled(context: Context): Boolean =
+        getPrefs(context).getBoolean(KEY_DISMISSAL_SYNC, false)
+
+    fun setDismissalSyncEnabled(context: Context, enabled: Boolean) {
+        getPrefs(context).edit().putBoolean(KEY_DISMISSAL_SYNC, enabled).apply()
+    }
+
+    fun isActionSyncEnabled(context: Context): Boolean =
+        getPrefs(context).getBoolean(KEY_ACTION_SYNC, false)
+
+    fun setActionSyncEnabled(context: Context, enabled: Boolean) {
+        getPrefs(context).edit().putBoolean(KEY_ACTION_SYNC, enabled).apply()
+    }
+
+    fun isReplySyncEnabled(context: Context): Boolean =
+        getPrefs(context).getBoolean(KEY_REPLY_SYNC, false)
+
+    fun setReplySyncEnabled(context: Context, enabled: Boolean) {
+        getPrefs(context).edit().putBoolean(KEY_REPLY_SYNC, enabled).apply()
+    }
 }
