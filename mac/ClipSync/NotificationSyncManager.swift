@@ -123,7 +123,7 @@ class NotificationSyncManager {
     }
 
     private func sendEncryptedCommand(_ command: [String: Any]) {
-        guard let keyHex = KeychainHelper.load(account: "encryption_key"),
+        guard let keyHex = KeychainHelper.load(for: "encryption_key"),
               let jsonData = try? JSONSerialization.data(withJSONObject: command) else { return }
 
         guard let encrypted = encryptAESGCM(data: jsonData, hexKey: keyHex) else { return }
