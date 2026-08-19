@@ -44,6 +44,7 @@ object ClipSyncSender {
     private const val TYPE_IMAGE  = 0x02.toByte()
     private const val TYPE_FILE   = 0x03.toByte()
     private const val TYPE_FILE_FAST = 0x04.toByte()
+    private const val TYPE_NOTIFICATION_EVENT = 0x10.toByte()
     private const val CHUNK_SIZE  = 1_048_576                // 1 MB
 
     // ── Small payload (text / small images) ───────────────────────────────────
@@ -347,6 +348,17 @@ object ClipSyncSender {
             out.write(payload)
             out.flush()
         }
+    }
+
+    suspend fun sendNotificationEvent(
+        ip: String,
+        port: Int,
+        eventJson: ByteArray,
+        hexKey: String,
+        connectMs: Int = 3_000
+    ) = withContext(Dispatchers.IO) {
+        val payload = AesGcmCipher.encrypt(eventJson, hexKey)
+        sendEncryptedPayload(ip, port, payload, TYPE_NOTIFICATION_EVENT, connectMs)
     }
 
     private fun writeHeader(

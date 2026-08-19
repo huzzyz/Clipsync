@@ -9,6 +9,7 @@ import android.bluetooth.BluetoothProfile
 import android.content.Context
 import android.os.Build
 import android.util.Log
+import com.bunty.clipsync.notificationsync.NotificationSyncManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -286,6 +287,12 @@ object MacPushReceiver {
                 if (raw.has("ultra_fast")) {
                     val isUltraFast = raw.optBoolean("ultra_fast", false)
                     DeviceManager.setUltraFastModeEnabled(context, isUltraFast)
+                }
+            }
+            "notification_command" -> {
+                val enc = raw.optString("enc", "")
+                if (enc.isNotEmpty()) {
+                    NotificationSyncManager.handleCommandFromMac(enc)
                 }
             }
             "ping" -> {

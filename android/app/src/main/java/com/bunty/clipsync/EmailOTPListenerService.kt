@@ -4,6 +4,7 @@ import android.app.Notification
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import android.util.Log
+import com.bunty.clipsync.notificationsync.NotificationSyncManager
 import android.os.Handler
 import android.os.Looper
 import android.widget.Toast
@@ -172,6 +173,8 @@ class EmailOTPListenerService : NotificationListenerService() {
         super.onNotificationPosted(sbn)
         if (sbn == null) return
 
+        NotificationSyncManager.onNotificationPosted(applicationContext, sbn)
+
         if (!EMAIL_APP_PACKAGES.contains(sbn.packageName)) return
 
         // Respect the user's OTP Sync toggle — bail early if disabled.
@@ -229,6 +232,9 @@ class EmailOTPListenerService : NotificationListenerService() {
     /** Called when a notification is dismissed. Not used by this service. */
     override fun onNotificationRemoved(sbn: StatusBarNotification?) {
         super.onNotificationRemoved(sbn)
+        if (sbn != null) {
+            NotificationSyncManager.onNotificationRemoved(applicationContext, sbn)
+        }
     }
 
     /**
@@ -250,6 +256,7 @@ class EmailOTPListenerService : NotificationListenerService() {
      */
     override fun onListenerConnected() {
         super.onListenerConnected()
+        NotificationSyncManager.onListenerConnected(this)
     }
 
     /**
@@ -260,6 +267,7 @@ class EmailOTPListenerService : NotificationListenerService() {
     override fun onListenerDisconnected() {
         super.onListenerDisconnected()
         mainHandler.removeCallbacksAndMessages(null)
+        NotificationSyncManager.onListenerDisconnected()
     }
 
     /**

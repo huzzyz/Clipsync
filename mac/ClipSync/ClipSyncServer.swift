@@ -220,6 +220,10 @@ class ClipSyncServer: ObservableObject {
             return
         }
 
+        // Notification events: lightweight JSON, no file I/O needed.
+        // Still needs to read through the standard header + filename length,
+        // so let it fall through to the normal chunk reader with typeCode 0x10.
+
         DispatchQueue.main.async {
             self.bytesReceived = 0
             self.transferProgress = 0
@@ -530,6 +534,13 @@ class ClipSyncServer: ObservableObject {
                     let request = UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil)
                     UNUserNotificationCenter.current().add(request)
                 }
+            case 0x10: // notification event — never touches pasteboard
+                NotificationSyncManager.shared.handleNotificationEvent(jsonData: data)
+                self.transferProgress = 1.0
+                self.currentTransferFileName = nil
+                self.stopSpeedTimer()
+                return
+
             default:
                 if let text = String(data: data, encoding: .utf8) {
                     pasteboard.setString(text, forType: .string)

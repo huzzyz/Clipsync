@@ -6,9 +6,6 @@ struct ClipboardHistoryRow: View {
     let item: ClipboardItem
     let isHovered: Bool
 
-    #if DEBUG
-    #endif
-
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {

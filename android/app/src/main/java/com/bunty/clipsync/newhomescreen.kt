@@ -683,6 +683,7 @@ private fun HomeContent(
     var syncFromMac by rememberSaveable { mutableStateOf(DeviceManager.isSyncFromMacEnabled(context)) }
     var otpSync by rememberSaveable { mutableStateOf(DeviceManager.isAutoSyncOTPsEnabled(context)) }
     var screenshotSync by rememberSaveable { mutableStateOf(DeviceManager.isAutoSyncScreenshotsEnabled(context)) }
+    var notifSync by rememberSaveable { mutableStateOf(DeviceManager.isNotificationSyncEnabled(context)) }
 
     // Map history to UI items
     val historyRepo = remember { HistoryRepository.getInstance(context) }
@@ -908,6 +909,23 @@ private fun HomeContent(
                                     },
                                     modifier = Modifier.weight(1f)
                                 )
+                            }
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(16.dp)
+                            ) {
+                                SyncToggleCard(
+                                    title = "Notifications",
+                                    subtitle = "Mirror Android alerts",
+                                    iconResId = R.raw.notifications_active,
+                                    isChecked = notifSync,
+                                    onCheckedChange = {
+                                        notifSync = it
+                                        DeviceManager.setNotificationSyncEnabled(context, it)
+                                    },
+                                    modifier = Modifier.weight(1f)
+                                )
+                                Spacer(modifier = Modifier.weight(1f))
                             }
                         }
                     }
