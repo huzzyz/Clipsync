@@ -419,7 +419,13 @@ class AppDelegate: NSObject, NSApplicationDelegate, MessagingDelegate, UNUserNot
         let userInfo = response.notification.request.content.userInfo
         
         if let type = userInfo["type"] as? String {
-            if type == "update" {
+            if type == "android_notification" {
+                if let key = userInfo["notificationKey"] as? String {
+                    if response.actionIdentifier == UNNotificationDismissActionIdentifier {
+                        NotificationSyncManager.shared.sendDismissCommand(notificationKey: key)
+                    }
+                }
+            } else if type == "update" {
                 let version = userInfo["version"] as? String ?? "Unknown"
                 let downloadUrl = userInfo["downloadUrl"] as? String ?? ""
                 let releaseNotes = userInfo["releaseNotes"] as? String ?? "New update available!"
